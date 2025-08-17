@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مافيا Azo</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #fff; text-align: center; }
+    .btn { padding: 10px 20px; margin: 5px; background: #ff4444; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    .btn:hover { background: #ff6666; }
+    #game { margin-top: 20px; }
+    .card { margin: 20px auto; padding: 20px; background: #222; border-radius: 10px; width: 80%; animation: slideUp 0.5s ease; }
+    @keyframes slideUp {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎭 مافيا Azo</h1>
+  <div id="setup">
+    <p>عدد اللاعبين:</p>
+    <button class="btn" onclick="changePlayers(-1)">➖</button>
+    <span id="playerCount">3</span>
+    <button class="btn" onclick="changePlayers(1)">➕</button>
+    <br><br>
+    <div id="names"></div>
+    <button class="btn" onclick="startGame()">ابدأ اللعبة</button>
+  </div>
+  <div id="game" style="display:none;"></div>
+
+  <script>
+    let playerCount = 3;
+    let players = [];
+    let roles = ["مافيا","طبيب","محقق","مدني","مدني","مدني","مدني","مدني","مدني","مدني","مدني","مدني"];
+    let current = 0;
+
+    function changePlayers(n) {
+      playerCount = Math.min(12, Math.max(3, playerCount + n));
+      document.getElementById("playerCount").innerText = playerCount;
+      renderNames();
+    }
+
+    function renderNames() {
+      let div = document.getElementById("names");
+      div.innerHTML = "";
+      for (let i=0; i<playerCount; i++) {
+        div.innerHTML += `<input id="name${i}" placeholder="اسم اللاعب ${i+1}" /><br>`;
+      }
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startGame() {
+      players = [];
+      for (let i=0; i<playerCount; i++) {
+        let name = document.getElementById("name"+i).value || "لاعب " + (i+1);
+        players.push({name: name});
+      }
+      roles = shuffle(roles).slice(0, playerCount);
+      current = 0;
+      document.getElementById("setup").style.display = "none";
+      document.getElementById("game").style.display = "block";
+      showRole();
+    }
+
+    function showRole() {
+      if (current >= players.length) {
+        document.getElementById("game").innerHTML = "<h2>🎉 توزيع الأدوار انتهى!</h2>";
+        return;
+      }
+      let player = players[current];
+      let role = roles[current];
+      document.getElementById("game").innerHTML = `
+        <div class="card">
+          <h2>مرر الجوال إلى ${player.name}</h2>
+          <button class="btn" onclick="revealRole('${role}')">التالي</button>
+        </div>`;
+    }
+
+    function revealRole(role) {
+      document.getElementById("game").innerHTML = `
+        <div class="card">
+          <h2>🎭 دورك هو: ${role}</h2>
+          <button class="btn" onclick="nextPlayer()">تم</button>
+        </div>`;
+    }
+
+    function nextPlayer() {
+      current++;
+      showRole();
+    }
+
+    renderNames();
+  </script>
+</body>
+</html>
